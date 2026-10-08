@@ -6,8 +6,8 @@
 
 ## 功能
 
-- **一键跳转**：在 GitHub 仓库页展开面板，7 个跳转目标随点随开
-- **跨站常驻**：6 个第三方站点同样注入，跳过去之后不用退回 GitHub 就能换到别的服务
+- **一键跳转**：在 GitHub 仓库页展开面板，12 个跳转目标随点随开
+- **跨站常驻**：11 个第三方站点同样注入，跳过去之后不用退回 GitHub 就能换到别的服务
 - **一键回跳**：第三方站点上，列表末尾固定有 GitHub 项，可跳回仓库页
 - **当前项置灰**：所在站点的对应项标「当前」并禁用，避免误点重复跳转
 - **可拖动**：按钮可拖到屏幕任意高度，松手后吸附最近的左/右边缘，位置自动记住
@@ -34,9 +34,14 @@
 | GitHub1s | 在线读源码 | `https://github1s.com/{owner}/{repo}` |
 | GitHub.dev | 在线改代码 | `https://github.dev/{owner}/{repo}` |
 | StackBlitz | 在线运行 | `https://stackblitz.com/github/{owner}/{repo}` |
+| Zread | 中文解读 | `https://zread.ai/{owner}/{repo}` |
+| zdoc | 翻译 README | `https://www.zdoc.app/zh/{owner}/{repo}` |
+| GitMCP | 接入 AI 助手 | `https://gitmcp.io/{owner}/{repo}` |
+| OSS Insight | 数据洞察 | `https://ossinsight.io/analyze/{owner}/{repo}` |
+| Snyk | 漏洞扫描 | `https://snyk.io/test/github/{owner}/{repo}` |
 | GitHub | 回到仓库页 | `https://github.com/{owner}/{repo}` |
 
-前 6 项为第三方服务，第 7 项 GitHub 为回跳入口，固定排在末尾。
+前 11 项为第三方服务，最后 1 项 GitHub 为回跳入口，固定排在末尾。
 
 ## 安装
 
@@ -56,7 +61,7 @@
 - **点击列表项** 在新标签页打开对应服务
 - **点击空白处或按 Esc** 收起列表
 
-在 GitHub 上，列表里的 GitHub 项显示为「当前」并置灰；跳到 `deepwiki.com/vuejs/core` 之后，则轮到 DeepWiki 项置灰，其余 6 项可点。
+在 GitHub 上，列表里的 GitHub 项显示为「当前」并置灰；跳到 `deepwiki.com/vuejs/core` 之后，则轮到 DeepWiki 项置灰，其余 11 项可点。
 
 按钮只出现在仓库页。GitHub 首页、搜索页、用户主页、设置页，以及第三方站点的首页都不会出现。
 
@@ -72,7 +77,7 @@
 
 举例，添加 `https://sourcegraph.com/github.com/{owner}/{repo}`，名称 `Sourcegraph`、说明 `全局搜索`，在 `vuejs/core` 页面上就会跳到 `https://sourcegraph.com/github.com/vuejs/core`。不含占位符的模板会作为固定地址打开。
 
-自定义项追加在内置 7 项之后，圆点为蓝色（内置项为绿色）。在选项页改完无需刷新已打开的仓库页，面板会即时更新。
+自定义项追加在内置 12 项之后，圆点为蓝色（内置项为绿色）。在选项页改完无需刷新已打开的仓库页，面板会即时更新。
 
 自定义地址存在 `chrome.storage.sync`，会跟随浏览器账号同步；按钮位置存在 `chrome.storage.local`。
 

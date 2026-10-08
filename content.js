@@ -17,6 +17,11 @@
     { id: 'github1s', label: 'GitHub1s', desc: '在线读源码', url: (o, r) => `https://github1s.com/${o}/${r}` },
     { id: 'githubdev', label: 'GitHub.dev', desc: '在线改代码', url: (o, r) => `https://github.dev/${o}/${r}` },
     { id: 'stackblitz', label: 'StackBlitz', desc: '在线运行', url: (o, r) => `https://stackblitz.com/github/${o}/${r}` },
+    { id: 'zread', label: 'Zread', desc: '中文解读', url: (o, r) => `https://zread.ai/${o}/${r}` },
+    { id: 'zdoc', label: 'zdoc', desc: '翻译 README', url: (o, r) => `https://www.zdoc.app/zh/${o}/${r}` },
+    { id: 'gitmcp', label: 'GitMCP', desc: '接入 AI 助手', url: (o, r) => `https://gitmcp.io/${o}/${r}` },
+    { id: 'ossinsight', label: 'OSS Insight', desc: '数据洞察', url: (o, r) => `https://ossinsight.io/analyze/${o}/${r}` },
+    { id: 'snyk', label: 'Snyk', desc: '漏洞扫描', url: (o, r) => `https://snyk.io/test/github/${o}/${r}` },
     { id: 'github', label: 'GitHub', desc: '回到仓库页', url: (o, r) => `https://github.com/${o}/${r}` }
   ];
 
@@ -114,28 +119,50 @@
     .item.current .desc { color: #6e7681; }
   `;
 
-  const GITHUB_HOSTS = new Set(['github.com', 'www.github.com']);
+  const GITHUB_HOSTS = new Set(['github.com']);
 
-  const STACKBLITZ_HOSTS = new Set(['stackblitz.com', 'www.stackblitz.com']);
+  const STACKBLITZ_HOSTS = new Set(['stackblitz.com']);
 
-  // 域名 → 服务 id：既用于 URL 反解析，也用于在面板里标记「当前所在服务」
+  // 路径带固定前缀的服务，反解析时需要先跳过前缀段再取 owner/repo
+  const ZDOC_HOSTS = new Set(['zdoc.app', 'www.zdoc.app']);
+  const OSSINSIGHT_HOSTS = new Set(['ossinsight.io']);
+  const SNYK_HOSTS = new Set(['snyk.io']);
+
+  // 域名 → 服务 id：既用于 URL 反解析，也用于在面板里标记「当前所在服务」。
+  // 收录规则：只列真实主机名。凡是会 301 / 308 跳到主域的 www 别名一律不列 ——
+  // 浏览器落回主域后本就由主域的 matches 接管；反过来说，这里列出的每个域名
+  // 都必须在 manifest 的 content_scripts.matches 中有对应声明，否则是永不生效的死项。
   const SERVICE_BY_HOST = {
     'gitdiagram.com': 'gitdiagram',
-    'www.gitdiagram.com': 'gitdiagram',
     'deepwiki.com': 'deepwiki',
+    // www.deepwiki.com 是实测确认的真实子域：证书显式覆盖它（随机子域握手直接失败），
+    // 访问时不重定向、由源站直接响应，故保留并在 matches 中同步声明
     'www.deepwiki.com': 'deepwiki',
     'gitingest.com': 'gitingest',
-    'www.gitingest.com': 'gitingest',
     'github1s.com': 'github1s',
     'www.github1s.com': 'github1s',
+    // www.github.dev 不是 github.dev 的别名：它会被 GitHub 接管并跳到
+    // github.com/codespaces/www，认成 githubdev 会把那个页面误判成 github.dev 仓库页。
     'github.dev': 'githubdev',
-    'www.github.dev': 'githubdev',
     'stackblitz.com': 'stackblitz',
-    'www.stackblitz.com': 'stackblitz'
+    'zread.ai': 'zread',
+    'zdoc.app': 'zdoc',
+    'www.zdoc.app': 'zdoc',
+    'gitmcp.io': 'gitmcp',
+    'www.gitmcp.io': 'gitmcp',
+    'ossinsight.io': 'ossinsight',
+    // www.snyk.io 会 301 到 snyk.io，浏览器落回主域后本就由主域匹配接管，无需再列别名
+    'snyk.io': 'snyk'
   };
 
   const PLAIN_HOSTS = new Set(
-    Object.keys(SERVICE_BY_HOST).filter((h) => !STACKBLITZ_HOSTS.has(h))
+    Object.keys(SERVICE_BY_HOST).filter(
+      (h) =>
+        !STACKBLITZ_HOSTS.has(h) &&
+        !ZDOC_HOSTS.has(h) &&
+        !OSSINSIGHT_HOSTS.has(h) &&
+        !SNYK_HOSTS.has(h)
+    )
   );
 
   // 当前页面本身对应哪个服务；GitHub 不是跳转目标站点，单独判定
@@ -202,6 +229,26 @@
     if (STACKBLITZ_HOSTS.has(host)) {
       if (segs.length < 3 || segs[0].toLowerCase() !== 'github') return null;
       return toRepo(segs[1], segs[2]);
+    }
+
+    // zdoc：/zh/{owner}/{repo}（/en/... 为原文视图）
+    if (ZDOC_HOSTS.has(host)) {
+      if (segs.length < 3) return null;
+      const lang = segs[0].toLowerCase();
+      if (lang !== 'zh' && lang !== 'en') return null;
+      return toRepo(segs[1], segs[2]);
+    }
+
+    // OSS Insight：/analyze/{owner}/{repo}
+    if (OSSINSIGHT_HOSTS.has(host)) {
+      if (segs.length < 3 || segs[0].toLowerCase() !== 'analyze') return null;
+      return toRepo(segs[1], segs[2]);
+    }
+
+    // Snyk：/test/github/{owner}/{repo}
+    if (SNYK_HOSTS.has(host)) {
+      if (segs.length < 4 || segs[0].toLowerCase() !== 'test' || segs[1].toLowerCase() !== 'github') return null;
+      return toRepo(segs[2], segs[3]);
     }
 
     if (PLAIN_HOSTS.has(host)) {

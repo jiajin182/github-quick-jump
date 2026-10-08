@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GitHub Quick Jump",
-  "version": "1.2.0",
-  "description": "在 GitHub 仓库页悬浮一个可拖动的按钮，一键跳转到 GitDiagram、DeepWiki、Gitingest、GitHub1s、GitHub.dev、StackBlitz；在这些站点上也能一键跳回 GitHub，并可自定义添加跳转地址。",
+  "version": "1.3.0",
+  "description": "在 GitHub 仓库页悬浮一个可拖动的按钮，一键跳转到 GitDiagram、DeepWiki、Gitingest、GitHub.dev、Zread、Snyk 等 11 个第三方服务；在这些站点上也能一键跳回 GitHub，并可自定义添加跳转地址。",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -24,10 +24,19 @@
         "https://github.com/*",
         "https://gitdiagram.com/*",
         "https://deepwiki.com/*",
+        "https://www.deepwiki.com/*",
         "https://gitingest.com/*",
         "https://github1s.com/*",
+        "https://www.github1s.com/*",
         "https://github.dev/*",
-        "https://stackblitz.com/*"
+        "https://stackblitz.com/*",
+        "https://zread.ai/*",
+        "https://zdoc.app/*",
+        "https://www.zdoc.app/*",
+        "https://gitmcp.io/*",
+        "https://www.gitmcp.io/*",
+        "https://ossinsight.io/*",
+        "https://snyk.io/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle",
